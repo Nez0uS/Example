@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width: 500px; margin: 50px auto; padding: 20px;">
+    <h1>Вход</h1>
+    <form method="post" style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" style="background: #007bff; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Войти</button>
+    </form>
+    <p style="margin-top: 15px;">Нет аккаунта? <a href="{% url 'signup' %}">Зарегистрируйтесь</a></p>
+</div>
+{% endblock %}

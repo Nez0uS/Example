@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+    <h1 style="margin-bottom: 20px;">{{ project.title }}</h1>
+    
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <p><strong>Автор:</strong> {{ project.author.get_full_name|default:project.author.email }}</p>
+        <p><strong>Дата:</strong> {{ project.created_at|date:"d.m.Y H:i" }}</p>
+        <p><strong>Статус:</strong> {{ project.get_status_display }}</p>
+    </div>
+    
+    <div style="margin-bottom: 25px;">
+        <h3>Описание:</h3>
+        <p>{{ project.description|linebreaks }}</p>
+    </div>
+    
+    <div style="margin-bottom: 25px;">
+        <h3>Необходимые навыки:</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            {% for skill in project.skills.all %}
+                <span style="display: inline-block; padding: 5px 12px; background: #e9ecef; border-radius: 20px;">{{ skill.name }}</span>
+            {% empty %}
+                <span style="color: #999;">Навыки не указаны</span>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 25px;">
+        <h3>Участники:</h3>
+        <ul style="list-style: none; padding-left: 0;">
+            {% for participant in project.participants.all %}
+                <li style="padding: 5px 0;">{{ participant.get_full_name|default:participant.email }}</li>
+            {% empty %}
+                <li style="color: #999;">Пока нет участников</li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <div style="margin-top: 30px;">
+        <a href="{% url 'projects:project_list' %}" style="display: inline-block; padding: 8px 16px; background: #6c757d; color: #fff; text-decoration: none; border-radius: 5px;">← Назад к списку</a>
+    </div>
+</div>
+{% endblock %}

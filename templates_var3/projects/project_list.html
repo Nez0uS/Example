@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <h1 style="margin-bottom: 30px;">Проекты</h1>
+
+    {% if skills %}
+    <div style="margin-bottom: 30px; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+        <h3 style="margin-top: 0; margin-bottom: 15px;">Фильтр по необходимым навыкам:</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            {% for skill in skills %}
+                <a href="?skill={{ skill.name }}" 
+                   style="display: inline-block; padding: 5px 12px; background: {% if active_skill == skill.name %}#007bff{% else %}#e9ecef{% endif %}; 
+                          color: {% if active_skill == skill.name %}#fff{% else %}#333{% endif %}; 
+                          text-decoration: none; border-radius: 20px; font-size: 14px;">
+                    {{ skill.name }}
+                </a>
+            {% endfor %}
+        </div>
+        {% if active_skill %}
+            <a href="?" style="display: inline-block; margin-top: 15px; color: #007bff;">Сбросить фильтр</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+        {% for project in projects %}
+            <div style="border: 1px solid #ddd; border-radius: 8px; padding: 20px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                <h2 style="margin-top: 0; margin-bottom: 10px; font-size: 1.25rem;">
+                    <a href="{% url 'projects:project_detail' project.pk %}" style="color: #333; text-decoration: none;">{{ project.title }}</a>
+                </h2>
+                <div style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">
+                    <div>Автор: {{ project.author.get_full_name|default:project.author.email }}</div>
+                    <div>Дата: {{ project.created_at|date:"d.m.Y" }}</div>
+                    <div>Статус: {{ project.get_status_display }}</div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>Навыки:</strong><br>
+                    <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px;">
+                        {% for skill in project.skills.all %}
+                            <span style="display: inline-block; padding: 2px 8px; background: #e9ecef; border-radius: 15px; font-size: 12px;">{{ skill.name }}</span>
+                        {% empty %}
+                            <span style="color: #999;">Не указаны</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div style="color: #666; font-size: 0.85rem;">
+                    Участников: {{ project.participants.count }}
+                </div>
+            </div>
+        {% empty %}
+            <p>Проектов не найдено.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Профиль пользователя{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/project_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% with page_id="profile" %}
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-info">
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="Аватар" class="profile-avatar">
+            {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" class="profile-avatar">
+            {% endif %}
+            <div class="profile-details">
+                <h2 class="profile-name">{{ user.name }} {{ user.surname }}</h2>
+                <p class="profile-description">
+                    {{ user.about|default:"Описание профиля пока не добавлено." }}
+                </p>
+                <div class="profile-contacts">
+                    {% if user.email %}
+                    <span>{% include 'includes/svg/email.html' %} {{ user.email }}</span>
+                    {% endif %}
+                    {% if user.phone %}
+                    <span>{% include 'includes/svg/phone.html' %} {{ user.phone }}</span>
+                    {% endif %}
+                    {% if user.github_url %}
+                    <span>{% include 'includes/svg/github.html' %}
+                        <a href="{{ user.github_url }}" target="_blank">GitHub</a>
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="profile-skills">
+                    <h4>Навыки</h4>
+                    <div class="skills-list" id="skills-list">
+                        {% for skill in user.skills.all %}
+                        <span class="skill-tag" id="skill-tag-{{ skill.id }}">
+                            {{ skill.name }}
+                            {% if request.user == user %}
+                            <button type="button"
+                                    class="skill-remove"
+                                    data-skill-id="{{ skill.id }}"
+                                    onclick="removeSkill(this)">&times;</button>
+                            {% endif %}
+                        </span>
+                        {% empty %}
+                        <p class="no-skills" id="no-skills-msg">Пока нет навыков</p>
+                        {% endfor %}
+                    </div>
+
+                    {% if request.user == user %}
+                    <div class="add-skill-wrapper">
+                        <div class="skill-input-wrapper">
+                            <input type="text"
+                                   id="skill-search"
+                                   placeholder="Введите название..."
+                                   class="skill-search-input"
+                                   autocomplete="off">
+                            <div id="skill-suggestions" class="skill-suggestions" style="display: none;"></div>
+                        </div>
+                        <button type="button"
+                                id="add-skill-btn"
+                                class="add-skill-btn"
+                                onclick="addSkill()">
+                            + Добавить
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <a href="#"
+               class="black-button black-button-share share-button"
+               data-url="/users/{{ user.id }}/">
+                {% include 'includes/svg/share.html' %}
+            </a>
+            {% if request.user.id == user.id %}
+            <a href="/users/edit/" class="black-button">
+                {% include 'includes/svg/pen.html' %}
+                Редактировать
+            </a>
+            <a href="/projects/create-project/" class="black-button">
+                {% include 'includes/svg/plus.html' %}
+                Добавить проект
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h3>Проекты ({{ user.owned_projects.count }})</h3>
+
+    <div class="collapsed-project-grid">
+        {% for project in user.owned_projects.all %}
+        <div class="collapsed-project-card">
+            <div class="collapsed-project-card-header">
+                <h4><a href="/projects/{{ project.id }}/">{{ project.name }}</a></h4>
+                <span class="project-status-black">
+                    {% if project.status == "open" %}
+                        Открыт
+                    {% elif project.status == "closed" %}
+                        Закрыт
+                    {% else %}
+                        {{ project.status }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="collapsed-project-card-body">
+                <div class="collapsed-project-card-description">
+                    <p>{{ project.description|truncatechars:150 }}</p>
+                </div>
+                <div class="collapsed-project-card-footer">
+                    <p class="project-date">{{ project.created_at|date:"d.m.Y" }}</p>
+                    <div class="project-participants">
+                        {% include 'includes/svg/participants.html' %}
+                        {{ project.participants.count }} участников
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p>Пока нет проектов</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.getElementById('skill-search').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addSkill();
+    }
+});
+
+function addSkill() {
+    const skillInput = document.getElementById('skill-search');
+    const skillName = skillInput.value.trim();
+
+    if (!skillName) {
+        alert('Введите название навыка');
+        return;
+    }
+
+    const data = new FormData();
+    data.append('name', skillName);
+
+    fetch('/users/skills/add/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: data
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.added || data.created) {
+            location.reload();
+        } else if (data.error) {
+            alert(data.error);
+        } else {
+            alert('Навык уже добавлен');
+        }
+    })
+    .catch(err => {
+        console.error('Ошибка:', err);
+    });
+}
+
+function removeSkill(button) {
+    const skillId = button.dataset.skillId;
+
+    fetch('/users/skills/' + skillId + '/remove/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'ok') {
+            const tag = document.getElementById('skill-tag-' + skillId);
+            if (tag) tag.remove();
+
+            const skillsList = document.getElementById('skills-list');
+            if (skillsList && skillsList.querySelectorAll('.skill-tag').length === 0) {
+                const existingMsg = document.getElementById('no-skills-msg');
+                if (!existingMsg) {
+                    const p = document.createElement('p');
+                    p.className = 'no-skills';
+                    p.id = 'no-skills-msg';
+                    p.textContent = 'Пока нет навыков';
+                    skillsList.appendChild(p);
+                }
+            }
+        }
+    })
+    .catch(err => {
+        console.error('Ошибка:', err);
+    });
+}
+
+document.getElementById('skill-search').addEventListener('input', function() {
+    const query = this.value.trim();
+    const suggestions = document.getElementById('skill-suggestions');
+
+    if (query.length < 1) {
+        suggestions.style.display = 'none';
+        return;
+    }
+
+    fetch('/users/skills/?q=' + encodeURIComponent(query))
+        .then(response => response.json())
+        .then(skills => {
+            let html = skills.map(skill =>
+                '<div class="suggestion-item" data-id="' + skill.id + '" data-name="' + skill.name + '" onclick="selectSkill(\'' + skill.name.replace(/'/g, "\\'") + '\')">' + skill.name + '</div>'
+            ).join('');
+
+            const exactMatch = skills.find(s => s.name.toLowerCase() === query.toLowerCase());
+            if (!exactMatch) {
+                html += '<div class="suggestion-item suggestion-new" onclick="selectSkill(\'' + query.replace(/'/g, "\\'") + '\')">Создать "' + query + '"</div>';
+            }
+
+            suggestions.innerHTML = html;
+            suggestions.style.display = 'block';
+        })
+        .catch(err => {
+            console.error('Ошибка автодополнения:', err);
+        });
+});
+
+function selectSkill(name) {
+    document.getElementById('skill-search').value = name;
+    document.getElementById('skill-suggestions').style.display = 'none';
+}
+
+document.addEventListener('click', function(e) {
+    const wrapper = document.querySelector('.add-skill-wrapper');
+    if (wrapper && !wrapper.contains(e.target)) {
+        const suggestions = document.getElementById('skill-suggestions');
+        if (suggestions) suggestions.style.display = 'none';
+    }
+});
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}
+{% endwith %}

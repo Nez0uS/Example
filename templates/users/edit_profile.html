@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Редактирование профиля{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile_edit.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-edit-container">
+    <h2 class="form-title">Редактирование профиля</h2>
+    <form method="post" enctype="multipart/form-data" class="profile-edit-form">
+        {% csrf_token %}
+
+        <div class="avatar-upload">
+            <div class="avatar-preview">
+                {% if form.instance.avatar %}
+                    <img src="{{ form.instance.avatar.url }}" alt="Аватар" id="avatar-preview-img">
+                {% else %}
+                    <img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" id="avatar-preview-img">
+                {% endif %}
+                <div class="overlay">
+                    <button type="button" onclick="document.getElementById('id_avatar').click()">Заменить</button>
+                </div>
+            </div>
+            <input type="file" name="avatar" accept="image/*" id="id_avatar" style="display: none;" onchange="previewAvatar(event)">
+            {% if form.avatar.errors %}
+                <div class="field-errors">{{ form.avatar.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <div class="form-field">
+                {{ form.name.label_tag }}
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <div class="field-errors">{{ form.name.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{ form.surname.label_tag }}
+                {{ form.surname }}
+                {% if form.surname.errors %}
+                    <div class="field-errors">{{ form.surname.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-field">
+            {{ form.about.label_tag }}
+            {{ form.about }}
+            {% if form.about.errors %}
+                <div class="field-errors">{{ form.about.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <div class="form-field">
+                {{ form.phone.label_tag }}
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                    <div class="field-errors">{{ form.phone.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{ form.github_url.label_tag }}
+                {{ form.github_url }}
+                {% if form.github_url.errors %}
+                    <div class="field-errors">{{ form.github_url.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="form-errors">
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+            <a href="{% url 'users:user_detail' request.user.id %}" class="cancel-button">Отмена</a>
+            <button type="submit" class="save-button">Сохранить</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function previewAvatar(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('avatar-preview-img').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+</script>
+{% endblock %}

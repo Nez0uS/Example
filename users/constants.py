@@ -1,0 +1,39 @@
+AVATAR_SIZE = (200, 200)
+AVATAR_FONT_SIZE = 120
+
+COLOR_BLUE = (78, 137, 174)
+COLOR_GREEN = (89, 150, 117)
+COLOR_TERRACOTTA = (188, 108, 87)
+COLOR_PURPLE = (120, 88, 166)
+COLOR_ORANGE = (179, 133, 86)
+COLOR_TEAL = (85, 140, 140)
+COLOR_PINK = (160, 100, 120)
+COLOR_INDIGO = (92, 107, 165)
+
+PASTEL_COLORS = [
+    COLOR_BLUE,
+    COLOR_GREEN,
+    COLOR_TERRACOTTA,
+    COLOR_PURPLE,
+    COLOR_ORANGE,
+    COLOR_TEAL,
+    COLOR_PINK,
+    COLOR_INDIGO,
+]
+
+AVATAR_TEXT_COLOR = (255, 255, 255)
+
+AVATAR_FORMAT = 'PNG'
+
+BBOX_ANCHOR = (0, 0)
+
+FONT_BASE_PATH = '/usr/share/fonts/truetype'
+FONT_PATHS = [
+    f'{FONT_BASE_PATH}/dejavu/DejaVuSans-Bold.ttf',
+    f'{FONT_BASE_PATH}/liberation/LiberationSans-Bold.ttf',
+    '/System/Library/Fonts/Helvetica.ttc',
+    'C:\\Windows\\Fonts\\arialbd.ttf',
+]
+DEFAULT_FONT_PATH = f'{FONT_BASE_PATH}/dejavu/DejaVuSans-Bold.ttf'
+
+SKILLS_AUTOCOMPLETE_LIMIT = 10

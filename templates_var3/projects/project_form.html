@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 0 auto; padding: 20px;">
+    <h1>{% if form.instance.pk %}Редактировать проект{% else %}Создать проект{% endif %}</h1>
+    
+    <form method="post" style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Название:</label>
+            {{ form.title }}
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Описание:</label>
+            {{ form.description }}
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Статус:</label>
+            {{ form.status }}
+        </div>
+        
+        <button type="submit" style="background: #007bff; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+            Сохранить
+        </button>
+        <a href="{% url 'projects:project_list' %}" style="margin-left: 10px; color: #6c757d;">Отмена</a>
+    </form>
+</div>
+{% endblock %}
